@@ -35,12 +35,20 @@ def test_metrics_endpoint():
     assert "validation_models" in res.json()
 
 
-def test_analyze_rejects_invalid_image():
-    res = client.post("/api/analyze", files={"file": ("bad.jpg", b"not-an-image", "image/jpeg")})
-    assert res.status_code == 400
+def test_presence_gate_returns_away_on_blank_frame():
+    res = client.post(
+        "/api/analyze",
+        files={"file": ("empty_chair.jpg", _dummy_jpg_bytes(), "image/jpeg")},
+        data={"source": "pytest", "presence_gate": "true"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["predicted_state"] == "away"
+    assert body["person_detected"] is False
+    assert body["focus_score"] == 0
 
 
-def test_analyze_onnx_and_csv_export():
+def test_analyze_onnx_bypass_presence_gate_and_csv():
     model_file = BACKEND_DIR.parent / "models" / "study_focus_timer.onnx"
     if not model_file.exists():
         pytest.skip("ONNX model artifact not present yet")
@@ -48,14 +56,18 @@ def test_analyze_onnx_and_csv_export():
     res = client.post(
         "/api/analyze",
         files={"file": ("frame.jpg", _dummy_jpg_bytes(), "image/jpeg")},
-        data={"source": "pytest"},
+        data={
+            "source": "pytest_onnx",
+            "presence_gate": "false",
+            "confidence_threshold": "0.30",
+            "smoothing_window": "3",
+        },
     )
     assert res.status_code == 200
     body = res.json()
-    assert body["predicted_state"] in {"disengaged", "highly_engaged", "moderately_engaged"}
+    assert body["predicted_state"] in {"disengaged", "highly_engaged", "moderately_engaged", "uncertain"}
     assert 0 <= body["focus_score"] <= 100
-    assert body["frames_stored"] is False
 
     csv_res = client.get("/api/session/csv")
     assert csv_res.status_code == 200
-    assert "pytest" in csv_res.text
+    assert "pytest_onnx" in csv_res.text

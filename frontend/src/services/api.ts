@@ -1,4 +1,4 @@
-import { AnalyzeResponse, FocusLogEntry, MetricsPayload } from '../types/focus';
+import { AnalyzeOptions, AnalyzeResponse, FocusLogEntry, MetricsPayload } from '../types/focus';
 
 export async function checkHealth() {
   const res = await fetch('/api/health');
@@ -23,10 +23,18 @@ export async function clearLogs() {
   await fetch('/api/session/logs', { method: 'DELETE' });
 }
 
-export async function analyzeFrame(file: Blob | File, source: 'upload' | 'webcam'): Promise<AnalyzeResponse> {
+export async function analyzeFrame(
+  file: Blob | File,
+  source: 'upload' | 'webcam',
+  options: AnalyzeOptions
+): Promise<AnalyzeResponse> {
   const fd = new FormData();
   fd.append('file', file, source === 'webcam' ? 'webcam_frame.jpg' : (file as File).name || 'frame.jpg');
   fd.append('source', source);
+  fd.append('presence_gate', String(options.presenceGate));
+  fd.append('presence_sensitivity', String(options.presenceSensitivity));
+  fd.append('confidence_threshold', String(options.confidenceThreshold));
+  fd.append('smoothing_window', String(options.smoothingWindow));
 
   const res = await fetch('/api/analyze', { method: 'POST', body: fd });
   const data = await res.json();

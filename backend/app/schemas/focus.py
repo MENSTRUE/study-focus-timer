@@ -16,6 +16,8 @@ class FocusLogEntry(BaseModel):
     predicted_state: str
     confidence: float
     focus_score: int
+    raw_focus_score: int
+    person_detected: bool
     latency_ms: float
 
 
@@ -26,6 +28,9 @@ class AnalyzeResponse(BaseModel):
     predicted_state: str
     confidence: float
     focus_score: int
+    raw_focus_score: int
+    person_detected: bool
+    presence_gate_enabled: bool
     probabilities: Dict[str, float]
     recommendation: str
     frames_stored: bool = False

@@ -13,6 +13,8 @@ interface Props {
 }
 
 const stateBadge = (state?: string) => {
+  if (state === 'away') return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+  if (state === 'uncertain') return 'border-yellow-500/40 bg-yellow-500/15 text-yellow-200';
   if (state === 'highly_engaged') return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
   if (state === 'moderately_engaged') return 'border-sky-500/40 bg-sky-500/15 text-sky-300';
   if (state === 'disengaged') return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
@@ -28,7 +30,6 @@ export const FocusViewport: React.FC<Props> = ({
   error,
   loading,
 }) => {
-  // Build SVG polyline for focus timeline
   const w = 520;
   const h = 110;
   const pad = 10;
@@ -46,7 +47,6 @@ export const FocusViewport: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Main Live Frame / Upload Viewport */}
       <div className="rounded-xl border border-[#20232a] bg-[#0e1014] overflow-hidden">
         <div className="px-4 py-2.5 border-b border-[#20232a] flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-mono uppercase tracking-wider text-[#9aa2b1] inline-flex items-center gap-1.5">
@@ -54,7 +54,9 @@ export const FocusViewport: React.FC<Props> = ({
           </span>
           {result && (
             <span className={`px-2.5 py-0.5 rounded border text-[11px] font-mono font-semibold ${stateBadge(result.predicted_state)}`}>
-              {result.predicted_state.replace('_', ' ').toUpperCase()} · {(result.confidence * 100).toFixed(1)}%
+              {result.predicted_state === 'away'
+                ? 'AWAY · NO PERSON (0%)'
+                : `${result.predicted_state.replace('_', ' ').toUpperCase()} · ${(result.confidence * 100).toFixed(1)}%`}
             </span>
           )}
         </div>
@@ -82,7 +84,6 @@ export const FocusViewport: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Softmax Probabilities Bar */}
         {result && (
           <div className="p-4 border-t border-[#20232a] space-y-3">
             <p className="text-xs text-[#cfd4de]">{result.recommendation}</p>
@@ -108,7 +109,6 @@ export const FocusViewport: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Focus Timeline Chart */}
       <div className="rounded-xl border border-[#20232a] bg-[#0e1014] p-4 space-y-2.5">
         <div className="flex items-center justify-between text-[11px] font-mono">
           <span className="inline-flex items-center gap-1.5 text-[#9aa2b1] uppercase tracking-wider">

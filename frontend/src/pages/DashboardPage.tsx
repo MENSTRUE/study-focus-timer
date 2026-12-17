@@ -4,6 +4,7 @@ import { ControlRail } from '../components/ControlRail';
 import { FocusViewport } from '../components/FocusViewport';
 import { TelemetryRail } from '../components/TelemetryRail';
 import { useFocusStudio } from '../hooks/useFocusStudio';
+import { AnalyzeOptions } from '../types/focus';
 
 export const DashboardPage: React.FC = () => {
   const { healthy, loading, error, result, logs, metrics, previewUrl, submitFrame, resetSession } = useFocusStudio();
@@ -11,6 +12,12 @@ export const DashboardPage: React.FC = () => {
   const streamRef = useRef<MediaStream | null>(null);
   const [webcamActive, setWebcamActive] = useState(false);
   const [autoCheckSec, setAutoCheckSec] = useState(5);
+  const [options, setOptions] = useState<AnalyzeOptions>({
+    presenceGate: true,
+    presenceSensitivity: 0.55,
+    confidenceThreshold: 0.45,
+    smoothingWindow: 3,
+  });
 
   const stopWebcam = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -43,9 +50,9 @@ export const DashboardPage: React.FC = () => {
     if (!ctx) return;
     ctx.drawImage(video, 0, 0);
     canvas.toBlob((blob) => {
-      if (blob) submitFrame(blob, 'webcam');
+      if (blob) submitFrame(blob, 'webcam', options);
     }, 'image/jpeg', 0.85);
-  }, [webcamActive, submitFrame]);
+  }, [webcamActive, submitFrame, options]);
 
   useEffect(() => {
     if (!webcamActive || autoCheckSec <= 0) return;
@@ -63,12 +70,14 @@ export const DashboardPage: React.FC = () => {
           loading={loading}
           webcamActive={webcamActive}
           autoCheckSec={autoCheckSec}
+          options={options}
+          onOptionsChange={setOptions}
           onAutoCheckChange={setAutoCheckSec}
           onToggleWebcam={toggleWebcam}
           onCaptureNow={captureFromWebcam}
           onUploadFile={(f) => {
             stopWebcam();
-            submitFrame(f, 'upload');
+            submitFrame(f, 'upload', options);
           }}
         />
         <FocusViewport

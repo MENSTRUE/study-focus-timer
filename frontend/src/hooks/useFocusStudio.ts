@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnalyzeResponse, FocusLogEntry, MetricsPayload } from '../types/focus';
+import { AnalyzeOptions, AnalyzeResponse, FocusLogEntry, MetricsPayload } from '../types/focus';
 import { analyzeFrame, checkHealth, clearLogs, fetchLogs, fetchMetrics } from '../services/api';
 
 export function useFocusStudio() {
@@ -17,14 +17,14 @@ export function useFocusStudio() {
     fetchLogs().then(setLogs).catch(() => {});
   }, []);
 
-  async function submitFrame(file: Blob | File, source: 'upload' | 'webcam') {
+  async function submitFrame(file: Blob | File, source: 'upload' | 'webcam', options: AnalyzeOptions) {
     setLoading(true);
     setError(null);
     if (source === 'upload') {
       setPreviewUrl(URL.createObjectURL(file));
     }
     try {
-      const data = await analyzeFrame(file, source);
+      const data = await analyzeFrame(file, source, options);
       setResult(data);
       setLogs(data.session_logs);
     } catch (err) {

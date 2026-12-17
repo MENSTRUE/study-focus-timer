@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, Pause, RotateCcw, Camera, Upload, CameraOff } from 'lucide-react';
+import { Play, Pause, RotateCcw, Camera, Upload, CameraOff, SlidersHorizontal } from 'lucide-react';
+import { AnalyzeOptions } from '../types/focus';
 
 interface Props {
   loading: boolean;
   webcamActive: boolean;
   autoCheckSec: number;
+  options: AnalyzeOptions;
+  onOptionsChange: (next: AnalyzeOptions) => void;
   onAutoCheckChange: (sec: number) => void;
   onToggleWebcam: () => void;
   onCaptureNow: () => void;
@@ -15,6 +18,8 @@ export const ControlRail: React.FC<Props> = ({
   loading,
   webcamActive,
   autoCheckSec,
+  options,
+  onOptionsChange,
   onAutoCheckChange,
   onToggleWebcam,
   onCaptureNow,
@@ -44,15 +49,15 @@ export const ControlRail: React.FC<Props> = ({
   const progress = 1 - secondsLeft / Math.max(presetMin * 60, 1);
 
   return (
-    <aside className="w-full lg:w-[300px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#20232a] bg-[#0e1014] p-4 flex flex-col gap-5">
+    <aside className="w-full lg:w-[300px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#20232a] bg-[#0e1014] p-4 flex flex-col gap-4 overflow-y-auto">
       {/* 1. Pomodoro Timer */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between text-[11px] font-mono text-[#9aa2b1] uppercase tracking-wider">
           <span>1. Pomodoro Engine</span>
           <span className="text-emerald-400">{running ? 'ACTIVE' : 'PAUSED'}</span>
         </div>
 
-        <div className="rounded-xl border border-[#20232a] bg-[#13161c] p-4 text-center space-y-3">
+        <div className="rounded-xl border border-[#20232a] bg-[#13161c] p-3.5 text-center space-y-2.5">
           <div className="text-4xl font-mono font-bold tracking-wider text-white tabular-nums">
             {mins}:{secs}
           </div>
@@ -96,7 +101,7 @@ export const ControlRail: React.FC<Props> = ({
       </div>
 
       {/* 2. Local Webcam Sensor */}
-      <div className="space-y-3 border-t border-[#20232a] pt-4">
+      <div className="space-y-2.5 border-t border-[#20232a] pt-3.5">
         <span className="text-[11px] font-mono text-[#9aa2b1] uppercase tracking-wider block">
           2. Local Webcam Check
         </span>
@@ -116,13 +121,14 @@ export const ControlRail: React.FC<Props> = ({
         {webcamActive && (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px] font-mono text-[#8b94a5]">
-              <span>Auto-Check Interval</span>
+              <span>Auto-Check</span>
               <select
                 value={autoCheckSec}
                 onChange={(e) => onAutoCheckChange(Number(e.target.value))}
                 className="bg-[#13161c] border border-[#242934] rounded px-2 py-0.5 text-white"
               >
                 <option value={0}>Manual</option>
+                <option value={3}>Every 3s</option>
                 <option value={5}>Every 5s</option>
                 <option value={10}>Every 10s</option>
                 <option value={30}>Every 30s</option>
@@ -140,14 +146,79 @@ export const ControlRail: React.FC<Props> = ({
         )}
       </div>
 
-      {/* 3. Manual Study Frame Upload */}
-      <div className="space-y-2 border-t border-[#20232a] pt-4">
+      {/* 3. Flexible Detection Controls */}
+      <div className="space-y-3 border-t border-[#20232a] pt-3.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#9aa2b1] uppercase tracking-wider">
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          3. Flexible Detection Tuning
+        </div>
+
+        <label className="flex items-center justify-between text-xs text-[#cfd4de] cursor-pointer">
+          <span>Presence Gate (Detect Away)</span>
+          <input
+            type="checkbox"
+            checked={options.presenceGate}
+            onChange={(e) => onOptionsChange({ ...options, presenceGate: e.target.checked })}
+            className="accent-emerald-400 w-3.5 h-3.5"
+          />
+        </label>
+
+        {options.presenceGate && (
+          <div className="space-y-1">
+            <div className="flex justify-between text-[11px] font-mono text-[#7c8496]">
+              <span>Face Sensitivity</span>
+              <span className="text-white">{Math.round(options.presenceSensitivity * 100)}%</span>
+            </div>
+            <input
+              type="range"
+              min={0.1}
+              max={1.0}
+              step={0.05}
+              value={options.presenceSensitivity}
+              onChange={(e) => onOptionsChange({ ...options, presenceSensitivity: parseFloat(e.target.value) })}
+              className="w-full accent-emerald-400"
+            />
+          </div>
+        )}
+
+        <div className="space-y-1">
+          <div className="flex justify-between text-[11px] font-mono text-[#7c8496]">
+            <span>Min Confidence</span>
+            <span className="text-white">{Math.round(options.confidenceThreshold * 100)}%</span>
+          </div>
+          <input
+            type="range"
+            min={0.25}
+            max={0.85}
+            step={0.05}
+            value={options.confidenceThreshold}
+            onChange={(e) => onOptionsChange({ ...options, confidenceThreshold: parseFloat(e.target.value) })}
+            className="w-full accent-emerald-400"
+          />
+        </div>
+
+        <div className="flex items-center justify-between text-[11px] font-mono text-[#8b94a5]">
+          <span>Temporal Smoothing</span>
+          <select
+            value={options.smoothingWindow}
+            onChange={(e) => onOptionsChange({ ...options, smoothingWindow: Number(e.target.value) })}
+            className="bg-[#13161c] border border-[#242934] rounded px-2 py-0.5 text-white"
+          >
+            <option value={1}>Instant (1)</option>
+            <option value={3}>Smooth (3)</option>
+            <option value={5}>Stable (5)</option>
+          </select>
+        </div>
+      </div>
+
+      {/* 4. Manual Study Frame Upload */}
+      <div className="space-y-2 border-t border-[#20232a] pt-3.5">
         <span className="text-[11px] font-mono text-[#9aa2b1] uppercase tracking-wider block">
-          3. Test With Study Frame
+          4. Test With Study Frame
         </span>
         <div
           onClick={() => fileRef.current?.click()}
-          className="cursor-pointer rounded-lg border border-dashed border-[#2c313d] bg-[#13161c] hover:border-[#404859] p-4 text-center transition"
+          className="cursor-pointer rounded-lg border border-dashed border-[#2c313d] bg-[#13161c] hover:border-[#404859] p-3 text-center transition"
         >
           <input
             ref={fileRef}
@@ -161,7 +232,6 @@ export const ControlRail: React.FC<Props> = ({
           />
           <Upload className="w-4 h-4 mx-auto text-[#7c8496] mb-1" />
           <p className="text-xs text-[#d8dce4]">Upload study frame</p>
-          <p className="text-[10px] text-[#687082] mt-0.5">JPG / PNG · Processed in RAM</p>
         </div>
       </div>
     </aside>

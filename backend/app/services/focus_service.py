@@ -12,14 +12,30 @@ class FocusSessionService:
     def __init__(self) -> None:
         self._logs: List[Dict] = []
 
-    def record(self, source: str, predicted_state: str, confidence: float, focus_score: int, latency_ms: float) -> Dict:
+    def record(
+        self,
+        source: str,
+        predicted_state: str,
+        confidence: float,
+        raw_focus_score: int,
+        person_detected: bool,
+        latency_ms: float,
+        smoothing_window: int = 1,
+    ) -> Dict:
+        win = max(1, min(10, smoothing_window))
+        recent_scores = [row["raw_focus_score"] for row in self._logs[-(win - 1) :]] if win > 1 else []
+        recent_scores.append(raw_focus_score)
+        smoothed_score = int(round(sum(recent_scores) / len(recent_scores)))
+
         entry = dict(
             id=str(uuid.uuid4())[:8],
             timestamp=datetime.now().strftime("%H:%M:%S"),
             source=source,
             predicted_state=predicted_state,
             confidence=confidence,
-            focus_score=focus_score,
+            focus_score=smoothed_score,
+            raw_focus_score=raw_focus_score,
+            person_detected=person_detected,
             latency_ms=latency_ms,
         )
         self._logs.append(entry)
@@ -36,7 +52,10 @@ class FocusSessionService:
         buf = io.StringIO()
         writer = csv.DictWriter(
             buf,
-            fieldnames=["id", "timestamp", "source", "predicted_state", "confidence", "focus_score", "latency_ms"],
+            fieldnames=[
+                "id", "timestamp", "source", "predicted_state",
+                "confidence", "focus_score", "raw_focus_score", "person_detected", "latency_ms",
+            ],
         )
         writer.writeheader()
         for row in self._logs:

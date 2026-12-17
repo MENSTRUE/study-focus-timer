@@ -9,10 +9,19 @@ export interface FocusLogEntry {
   id: string;
   timestamp: string;
   source: string;
-  predicted_state: 'highly_engaged' | 'moderately_engaged' | 'disengaged' | string;
+  predicted_state: 'highly_engaged' | 'moderately_engaged' | 'disengaged' | 'away' | 'uncertain' | string;
   confidence: number;
   focus_score: number;
+  raw_focus_score: number;
+  person_detected: boolean;
   latency_ms: number;
+}
+
+export interface AnalyzeOptions {
+  presenceGate: boolean;
+  presenceSensitivity: number;
+  confidenceThreshold: number;
+  smoothingWindow: number;
 }
 
 export interface AnalyzeResponse {
@@ -22,6 +31,9 @@ export interface AnalyzeResponse {
   predicted_state: string;
   confidence: number;
   focus_score: number;
+  raw_focus_score: number;
+  person_detected: boolean;
+  presence_gate_enabled: boolean;
   probabilities: Record<string, number>;
   recommendation: string;
   frames_stored: boolean;
