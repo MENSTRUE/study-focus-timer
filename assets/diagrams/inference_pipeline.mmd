@@ -1,0 +1,5 @@
+flowchart LR
+    A[Webcam / Study Frame Local] --> B[Resize 224x224 + ImageNet Normalize]
+    B --> C[ONNX Runtime study_focus_timer.onnx]
+    C --> D[Softmax Focus State + Confidence]
+    D --> E[Pomodoro Focus Timer & Session Summary - Local Only]

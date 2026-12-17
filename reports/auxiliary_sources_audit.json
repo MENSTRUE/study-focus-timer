@@ -1,0 +1,20 @@
+[
+  {
+    "source": "student_engagement_frames",
+    "total_files": 1124,
+    "image_files": 1124,
+    "tabular_or_json_files": 0
+  },
+  {
+    "source": "student_engagement_multimodal",
+    "total_files": 2122,
+    "image_files": 2120,
+    "tabular_or_json_files": 2
+  },
+  {
+    "source": "webcam_presence_headpose",
+    "total_files": 11383,
+    "image_files": 11379,
+    "tabular_or_json_files": 3
+  }
+]

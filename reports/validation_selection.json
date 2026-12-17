@@ -1,0 +1,7 @@
+{
+  "champion_model": "resnet18",
+  "selected_on": "validation_macro_f1",
+  "val_macro_f1": 1.0,
+  "val_balanced_acc": 1.0,
+  "val_accuracy": 1.0
+}

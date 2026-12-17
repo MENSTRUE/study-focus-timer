@@ -1,0 +1,18 @@
+{
+  "primary_source": "student_engagement_frames",
+  "total_images_discovered": 1124,
+  "clean_unique_used": 1124,
+  "exact_md5_duplicates_removed": 0,
+  "corrupt_or_small_removed": 0,
+  "num_classes": 3,
+  "classes": [
+    "disengaged",
+    "highly_engaged",
+    "moderately_engaged"
+  ],
+  "class_counts": {
+    "moderately_engaged": 389,
+    "disengaged": 387,
+    "highly_engaged": 348
+  }
+}

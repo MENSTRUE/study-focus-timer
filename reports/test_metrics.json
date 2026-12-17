@@ -1,0 +1,35 @@
+{
+  "n_test": 169,
+  "champion_model": "resnet18",
+  "test_metrics": {
+    "macro_f1": 1.0,
+    "balanced_acc": 1.0,
+    "accuracy": 1.0
+  },
+  "ci95_test_macro_f1": [
+    1.0,
+    1.0
+  ],
+  "classes": [
+    "disengaged",
+    "highly_engaged",
+    "moderately_engaged"
+  ],
+  "confusion_matrix": [
+    [
+      58,
+      0,
+      0
+    ],
+    [
+      0,
+      52,
+      0
+    ],
+    [
+      0,
+      0,
+      59
+    ]
+  ]
+}

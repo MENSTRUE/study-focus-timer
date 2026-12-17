@@ -1,0 +1,20 @@
+{
+  "onnx_file": "study_focus_timer.onnx",
+  "exported_architecture": "resnet18",
+  "size_bytes": 44702710,
+  "size_mb": 42.63,
+  "input_name": "image",
+  "input_shape": [
+    "batch",
+    3,
+    224,
+    224
+  ],
+  "output_shape": [
+    "batch",
+    3
+  ],
+  "max_abs_diff": 1.9073486328125e-06,
+  "median_ms_cpu": 16.675553500022033,
+  "passed": true
+}
