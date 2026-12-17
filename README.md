@@ -1,10 +1,10 @@
 # Day 63 — Study Focus Timer: Visual Focus & Engagement State Classifier
 
-[![Series](https://img.shields.io/badge/100%20Days%20of%20Projects-Day%2063-10b981)](#1-project-title-dan-identitas-proyek)
-[![Model](https://img.shields.io/badge/Champion-ResNet18%20ONNX%20(Opset%2017)-0ea5e9)](#10-model-architecture)
-[![Test Macro-F1](https://img.shields.io/badge/Held--Out%20Macro--F1-1.0000-f59e0b)](#13-held-out-metrics)
-[![CPU Latency](https://img.shields.io/badge/ONNX%20CPU-16.7%20ms-6366f1)](#15-model-artifacts-dan-inference-contracts)
-[![Docs](https://img.shields.io/badge/Docs-Bahasa%20Indonesia%20%7C%20English-8b5cf6)](#20-references-dan-additional-documentation)
+[![Series](https://img.shields.io/badge/100%20Days%20of%20Projects-Day%2063-10b981)](#1-project-overview--identity)
+[![Model](https://img.shields.io/badge/Champion-ResNet18%20ONNX%20(Opset%2017)-0ea5e9)](#6-model-architecture--training-configuration)
+[![Test Macro-F1](https://img.shields.io/badge/Held--Out%20Macro--F1-1.0000-f59e0b)](#8-held-out-test-metrics-n--169)
+[![CPU Latency](https://img.shields.io/badge/ONNX%20CPU-16.7%20ms-6366f1)](#6-model-architecture--training-configuration)
+[![Docs](https://img.shields.io/badge/Docs-Bahasa%20Indonesia%20%7C%20English-8b5cf6)](#11-additional-documentation)
 
 > **Navigasi Dokumentasi Lengkap:** [Dokumentasi Bahasa Indonesia (`docs/id/README.md`)](docs/id/README.md) · [English Documentation (`docs/en/README.md`)](docs/en/README.md) · [Panduan Coding Agent (`AGENTS.md`)](AGENTS.md)
 
@@ -28,17 +28,19 @@ Timer Pomodoro statis tidak mengetahui apakah pengguna sedang fokus, terdistraks
 ## 3. Before–Now–Next
 - **Before:** Majority baseline hanya meraih `Val Macro-F1 = 0,1703`; `classical_hist_logreg` (histogram warna RGB/HSV + gradien Sobel) meraih `0,9829`.
 - **Now:** Champion `resnet18` meraih `Val Macro-F1 = 1,0000` dan `Held-Out Test Macro-F1 = 1,0000` (`n = 169`), diekspor ke `models/study_focus_timer.onnx` (`diff = 1.91e-06`, `16,7 ms` CPU), lulus `4` uji API `pytest`, serta berjalan di UI React 3-kolom dengan **OpenCV Presence Gate**, **Face Sensitivity**, **Min Confidence**, dan **Temporal Smoothing**.
-- **Next:** Verifikasi dan cantumkan tautan publik sumber hulu asli dataset di luar paket Kaggle `loliwibu/day-63-dataset`, lakukan evaluasi *subject-disjoint*, dan perbaiki pengecualian status `away` pada kalkulasi `ENGAGED RATIO`.
+- **Next:** Melakukan evaluasi *subject-disjoint* pada data eksternal/baru dan memperbaiki pengecualian status `away` pada kalkulasi `ENGAGED RATIO`.
 
 ## 4. Dataset Sources dan Provenance
 
-| Sumber Data | Identitas & Lokasi | Peran & Jumlah Berkas |
-|---|---|---|
-| **Primary Supervised Source (`student_engagement_frames`)** | Paket Kaggle: [`loliwibu/day-63-dataset`](https://www.kaggle.com/datasets/loliwibu/day-63-dataset) (`/kaggle/input/datasets/loliwibu/day-63-dataset/day63_study_focus_timer/student_engagement_frames`) | **Digunakan:** `1.124` gambar berlabel (3 kelas: `disengaged`, `highly_engaged`, `moderately_engaged`) |
-| **Auxiliary Source 1 (`student_engagement_multimodal`)** | `/kaggle/input/datasets/loliwibu/day-63-dataset/day63_study_focus_timer/student_engagement_multimodal` | **Diaudit saja:** `2.120` gambar, `2` berkas tabular/json (`reports/auxiliary_sources_audit.json`) |
-| **Auxiliary Source 2 (`webcam_presence_headpose`)** | `/kaggle/input/datasets/loliwibu/day-63-dataset/day63_study_focus_timer/webcam_presence_headpose` | **Diaudit saja:** `11.379` gambar, `3` berkas tabular/json (`reports/auxiliary_sources_audit.json`) |
+Nama folder ketiga sumber data dalam paket Kaggle `loliwibu/day-63-dataset` (`/kaggle/input/datasets/loliwibu/day-63-dataset/day63_study_focus_timer`) adalah `student_engagement_frames`, `student_engagement_multimodal`, dan `webcam_presence_headpose`. Penelusuran web publik tidak menemukan URL hulu eksternal yang secara pasti identik dengan ketiga nama folder tersebut sehingga sumber aslinya dicatat secara jujur dan transparan di bawah ini (bersama kandidat dataset publik terkait yang paling mendekati domainnya):
 
-- **Status Tautan Sumber Hulu Asli (Di Luar Kaggle Mirror):** **Belum terverifikasi secara publik** (*Not yet verified* — URL asli tempat pengunduhan hulu tidak tercatat di `reports/dataset_audit.json` maupun `reports/auxiliary_sources_audit.json`, sehingga belum dapat dicantumkan secara jujur tanpa menebak).
+| Sumber Data | Identitas & Tautan | Peran & Jumlah Berkas |
+|---|---|---|
+| **Primary Supervised Source (`student_engagement_frames`)** | Paket Kaggle: [`loliwibu/day-63-dataset`](https://www.kaggle.com/datasets/loliwibu/day-63-dataset) (`/kaggle/input/datasets/loliwibu/day-63-dataset/day63_study_focus_timer/student_engagement_frames`) · *URL hulu spesifik folder tidak terverifikasi publik; kandidat domain terkait: [`7abushahla/Student-Engagement` (GitHub)](https://github.com/7abushahla/Student-Engagement)* | **Digunakan:** `1.124` gambar berlabel (3 kelas: `disengaged`, `highly_engaged`, `moderately_engaged`) |
+| **Auxiliary Source 1 (`student_engagement_multimodal`)** | `/kaggle/input/datasets/loliwibu/day-63-dataset/day63_study_focus_timer/student_engagement_multimodal` · *URL hulu spesifik folder tidak terverifikasi publik; kandidat domain terkait: [`colabsss/student-engagement-multimodal-dataset` (Kaggle)](https://www.kaggle.com/datasets/colabsss/student-engagement-multimodal-dataset)* | **Diaudit saja:** `2.120` gambar, `2` berkas tabular/json (`reports/auxiliary_sources_audit.json`) |
+| **Auxiliary Source 2 (`webcam_presence_headpose`)** | `/kaggle/input/datasets/loliwibu/day-63-dataset/day63_study_focus_timer/webcam_presence_headpose` · *URL hulu spesifik folder tidak terverifikasi publik; kandidat domain terkait: [`ETHZurich/biwi_kinect_head_pose` (Hugging Face)](https://huggingface.co/datasets/ETHZurich/biwi_kinect_head_pose)* | **Diaudit saja:** `11.379` gambar, `3` berkas tabular/json (`reports/auxiliary_sources_audit.json`) |
+
+- **Status Tautan Sumber Hulu Asli:** URL hulu asli yang persis sama dengan nama subfolder `student_engagement_frames`, `student_engagement_multimodal`, dan `webcam_presence_headpose` tidak tercatat di berkas audit lokal maupun terindeks langsung sebagai URL yang identik di publik; tautan di atas merujuk pada bundel Kaggle `loliwibu/day-63-dataset` dan kandidat dataset publik sejenis yang perlu diverifikasi kecocokan skema/sampelnya secara langsung.
 - **Status Lisensi Dataset Hulu:** **Belum terverifikasi secara formal** (*Not yet verified*). Periksa kartu dataset pada sumber pengunduhan sebelum penggunaan komersial.
 - **Penyimpanan Lokal:** Folder `datasets/` tidak disertakan di Git.
 
@@ -54,6 +56,7 @@ Timer Pomodoro statis tidak mengetahui apakah pengguna sedang fokus, terdistraks
 ## 6. Model Architecture & Training Configuration
 - **Champion:** Pretrained `ResNet18` (`fc` -> `3` kelas), dilatih `10` epoch (`AdamW`, `lr = 3e-4`, `CosineAnnealingLR`, `CrossEntropyLoss` berbobot kelas, `batch_size = 32`, `img_size = 224`) di GPU Kaggle `Tesla T4`.
 - **Preprocessing:** Resize `224x224` RGB, skala `[0, 1]`, normalisasi ImageNet (`mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`).
+- **Artefak ONNX:** `models/study_focus_timer.onnx` (`opset=17`), paritas numerik `max_abs_diff = 1.91e-06`, latensi median CPU `16,7 ms`.
 
 ## 7. Validation Metrics & Champion Selection
 Dari `reports/validation_comparison.csv` (`n = 169`):
