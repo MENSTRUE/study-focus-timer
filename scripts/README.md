@@ -1,2 +1,3 @@
-# Scripts
-- `verify_repo.py`: Audits required directories, enforces no `datasets/` folder, checks `reports/test_metrics.json`, and validates `models/study_focus_timer.onnx` via `onnxruntime` CPU.
+# Scripts — Repository & Model Verification
+
+- `verify_repo.py`: Validates required directories, verifies no `datasets/` directory exists, checks `reports/test_metrics.json`, and runs a dummy `(1, 3, 224, 224)` ONNX CPU inference check.

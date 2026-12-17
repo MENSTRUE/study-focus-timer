@@ -1,2 +1,3 @@
-# Notebooks
-- `day63_study_focus_timer.ipynb`: Kaggle GPU T4 training, 3-source audit, MD5 deduplication, stratified split (`786/169/169`), 4-model benchmark, held-out test evaluation, and ONNX opset 17 export.
+# Notebooks — Day 63: Study Focus Timer
+
+- `day63_study_focus_timer.ipynb`: Reproducible Kaggle GPU (`Tesla T4`) pipeline performing 3-source dataset audit (`student_engagement_frames`, `student_engagement_multimodal`, `webcam_presence_headpose`), MD5 deduplication (`1,124` clean images from `student_engagement_frames`), stratified `70/15/15` split (`786 / 169 / 169`), 4-model benchmark (`baseline_majority`, `classical_hist_logreg`, `mobilenet_v3_small`, `resnet18`), held-out test evaluation (`Macro-F1 = 1.0000`), ONNX opset 17 export (`diff = 1.91e-06`, `16.7 ms` CPU), and artifact packaging.

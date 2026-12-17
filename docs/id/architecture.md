@@ -1,2 +1,4 @@
-# Arsitektur Sistem — Study Focus Timer (Day 63)
-Frontend React Pomodoro Focus Studio mengirim snapshot lokal (webcam atau unggah gambar) ke FastAPI `POST /api/analyze`, diproses oleh `models/study_focus_timer.onnx` (`224x224` ImageNet norm) di CPU, dan mengembalikan probabilitas 3 kelas + skor fokus tanpa menyimpan piksel ke disk.
+# Arsitektur Sistem
+
+- **Backend (`backend/app/`):** FastAPI modular dengan `OnnxFocusClassifier` (`CPUExecutionProvider`), *presence gate* OpenCV, *session service* berbasis RAM (`CSV` export), dan endpoint `/api/health`, `/api/metrics`, `/api/analyze`, serta `/api/session/*`.
+- **Frontend (`frontend/src/`):** React + TypeScript *3-column workbench* (`ControlRail`, `FocusViewport`, `TelemetryRail`).

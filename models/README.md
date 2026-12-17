@@ -1,4 +1,8 @@
-# Models
-- `study_focus_timer.onnx`: Champion `resnet18` exported to ONNX opset 17 (`input: image [batch, 3, 224, 224]`, `output: logits [batch, 3]`, `diff = 1.91e-06`, `16.7 ms` CPU).
-- `resnet18.pt` & `mobilenet_v3_small.pt`: PyTorch state dicts.
-- `model_metadata.json`: Class list, ImageNet normalization, and ONNX validation record.
+# Models — Model Registry & Inference Contract
+
+| File | Format | Role | Notes |
+|---|---|---|---|
+| `study_focus_timer.onnx` | ONNX Opset 17 | Primary CPU inference model (`resnet18`, `diff = 1.91e-06`, `16.7 ms` CPU) | Check SHA-256 against `reports/artifact_manifest.json` |
+| `resnet18.pt` | PyTorch `state_dict` | Champion `ResNet18` checkpoint | Check SHA-256 against `reports/artifact_manifest.json` |
+| `mobilenet_v3_small.pt` | PyTorch `state_dict` | Neural comparator checkpoint | Check SHA-256 against `reports/artifact_manifest.json` |
+| `model_metadata.json` | JSON | Classes (`disengaged`, `highly_engaged`, `moderately_engaged`), ImageNet norm, and ONNX validation record | Check SHA-256 against `reports/artifact_manifest.json` |

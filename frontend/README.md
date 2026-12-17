@@ -1,2 +1,3 @@
-# Frontend — Study Focus Timer Studio
-3-column Pomodoro & Engagement Workbench with live webcam/upload inference, SVG focus timeline, probability bars, and CSV session export.
+# Frontend — Study Focus Timer Studio (React + TypeScript)
+
+3-column Pomodoro & Engagement Workbench (`ControlRail`, `FocusViewport`, `TelemetryRail`) connected to FastAPI `/api/*` with local webcam/upload frame capture, presence gate tuning, SVG focus timeline, and CSV export.

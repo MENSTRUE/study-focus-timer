@@ -1,11 +1,8 @@
-# Backend — Study Focus Timer (FastAPI + ONNX Runtime)
+# Backend — FastAPI & ONNX Runtime CPU Service
 
-Modular CPU inference backend serving `models/study_focus_timer.onnx` (`resnet18`, `16.7 ms` CPU) with stateless RAM decoding and anonymous focus timeline logging.
+Modular FastAPI backend serving `models/study_focus_timer.onnx` (`resnet18`) alongside an OpenCV `CascadeClassifier` presence gate (`opencv-python-headless>=4.10.0,<5.0`), confidence threshold (`uncertain`), temporal smoothing, and anonymous session CSV export.
 
-## Run & Test
-```powershell
-pip install -r backendequirements.txt
-pytest backend	ests -v
-$env:PYTHONPATH = "$PWDackend"
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
+## Endpoints
+- `GET /api/health`, `GET /api/metrics`
+- `POST /api/analyze`
+- `GET /api/session/logs`, `DELETE /api/session/logs`, `GET /api/session/csv`
